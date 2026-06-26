@@ -10,10 +10,24 @@ class TestClient {
         InputStream inputStream = socket.getInputStream();
         byte [] buffer = new byte[1024];
         while ( t-- > 0) {
-            socket.getOutputStream().write("*1\r\n$4\r\nPING\r\n".getBytes());
-            // socket.getOutputStream().write("ECHO\r\nHElloThis_Is_Anirudh".getBytes());
-            // socket.getOutputStream().write("*2\r\n$4\r\nECHO\r\n$5\r\nhello\r\n".getBytes());
-            // socket.getOutputStream().write("*5\r\n$3\r\nSET\r\n$4\r\nname\r\n$7\r\nAnirudh\r\n$2\r\nPX\r\n$4\r\n5000\r\n".getBytes());
+            System.out.println("thread running !");
+            socket.getOutputStream().write("*1\r\n$5\r\nMULTI\r\n".getBytes());
+            socket.getOutputStream().write("*2\r\n$4\r\nECHO\r\n$5\r\nhello\r\n".getBytes());
+            socket.getOutputStream().write("*3\r\n$3\r\nSET\r\n$4\r\nname\r\n$7\r\nAnirudh\r\n".getBytes());
+            socket.getOutputStream().write("*2\r\n$4\r\nINCR\r\n$4\r\nname\r\n".getBytes());
+            socket.getOutputStream().write("*2\r\n$4\r\nINCR\r\n$1\r\n5\r\n".getBytes());
+            socket.getOutputStream().write("*2\r\n$3\r\nGET\r\n$1\r\n5\r\n".getBytes());
+            socket.getOutputStream().write("*1\r\n$4\r\nEXEC\r\n".getBytes());
+
+
+            // try {
+            //     Thread.sleep(2500); 
+            // } catch (InterruptedException e) {
+            //     e.printStackTrace();
+            // }
+
+
+
             // int bytesRead = inputStream.read(buffer);
             // System.out.println(new String(buffer, 0, bytesRead));
             
