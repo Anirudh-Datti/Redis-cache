@@ -6,7 +6,7 @@ import java.net.Socket;
 
 class TestClient {
     public void connect(Socket socket) throws IOException{
-        int t = 1;
+        int t = 2;
         InputStream inputStream = socket.getInputStream();
         byte [] buffer = new byte[1024];
         while ( t-- > 0) {
@@ -20,11 +20,7 @@ class TestClient {
             socket.getOutputStream().write("*1\r\n$4\r\nEXEC\r\n".getBytes());
 
 
-            // try {
-            //     Thread.sleep(2500); 
-            // } catch (InterruptedException e) {
-            //     e.printStackTrace();
-            // }
+            
 
 
 

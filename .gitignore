@@ -1,3 +1,6 @@
 *.jar
+*.class
 target/
 .idea/
+.vscode/
+.github/modernize/

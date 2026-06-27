@@ -1,0 +1,61 @@
+import java.io.IOException;
+import java.net.Socket;
+import java.util.ArrayList;
+
+public class RedisCommands {
+    public static void handlePing(Socket clientSocket, ArrayList<String> parsedInput) throws IOException {
+        clientSocket.getOutputStream().write("+PONG\r\n".getBytes());
+    }
+    public static void handleEcho(Socket clientSocket, ArrayList<String> parsedInput) throws IOException {
+        String response = parsedInput.get(1);
+        response = "$" + response.length() + "\r\n" + response + "\r\n";
+        clientSocket.getOutputStream().write(response.getBytes());
+    }
+    public static void handleSet(Socket clientSocket, ArrayList<String> parsedInput) throws IOException {
+        String key = parsedInput.get(1);
+        String value = parsedInput.get(2);
+        if (parsedInput.size() > 3 && parsedInput.get(3).equalsIgnoreCase("px")) {
+            Long expiryTimeInMs = System.currentTimeMillis() + Long.parseLong(parsedInput.get(4));
+            CacheManager.expiry.put(key, expiryTimeInMs);
+        }
+        CacheManager.cache.put(key, value);
+        clientSocket.getOutputStream().write("+OK\r\n".getBytes());
+    }
+    public static void handleGet(Socket clientSocket, ArrayList<String> parsedInput) throws IOException {
+        String key = parsedInput.get(1);
+        if (CacheManager.cache.containsKey(key)) {
+            String value = CacheManager.cache.get(key);
+            if (CacheManager.expiry.containsKey(key)) {
+                Long expiryTime = CacheManager.expiry.get(key);
+                Long currentTime = System.currentTimeMillis();
+                if (currentTime > expiryTime) {
+                    CacheManager.cache.remove(key);
+                    CacheManager.expiry.remove(key);
+                    clientSocket.getOutputStream().write("$-1\r\n".getBytes());
+                    return;
+                }
+            }
+            String bulkString = "$" + value.length() + "\r\n" + value + "\r\n";
+            clientSocket.getOutputStream().write(bulkString.getBytes());
+        } else {
+            clientSocket.getOutputStream().write("$-1\r\n".getBytes());
+        }
+    }
+    public static void handleIncr(Socket clientSocket, ArrayList<String> parsedInput) throws IOException {
+        String key = parsedInput.get(1);
+        String value = CacheManager.cache.getOrDefault(key, "0");
+
+        try {
+            Long num = Long.parseLong(value);
+            num++;
+            CacheManager.cache.put(key, Long.toString(num));
+            clientSocket.getOutputStream().write((":" + num + "\r\n").getBytes());
+        } catch (NumberFormatException e) {
+            clientSocket.getOutputStream().write("-ERR value is not an integer or out of range\r\n".getBytes());
+        }
+    }
+    public static void handleUnknownCommand(Socket clientSocket, ArrayList<String> parsedInput) throws IOException {
+        String response = "-ERR unknown command '" + parsedInput.get(0) + "'\r\n";
+        clientSocket.getOutputStream().write(response.getBytes());
+    }
+}

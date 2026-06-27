@@ -14,6 +14,8 @@ public class ParserContext {
     public ArrayList<ArrayList<String>> commands = new ArrayList<>();
     public ByteArrayOutputStream buffer = new ByteArrayOutputStream();
 
+    /*
+    * debugging;
     public void reset() {
         this.currentState = State.WAIT_TYPE;
         this.arrayCount = 0;
@@ -30,4 +32,5 @@ public class ParserContext {
         this.commands +"\n" +
         this.buffer );
     }
+    */
 }

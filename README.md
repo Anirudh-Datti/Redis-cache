@@ -1,33 +1,104 @@
-[![progress-banner](https://backend.codecrafters.io/progress/redis/5a4f8579-e34e-44f0-8b39-519632cd0d34)](https://app.codecrafters.io/users/Anirudh-Datti?r=2qF)
+# Java Redis Server
 
-This is a starting point for Java solutions to the
-["Build Your Own Redis" Challenge](https://codecrafters.io/challenges/redis).
+A small Redis-like server written in Java. It accepts TCP connections, parses a subset of RESP, dispatches commands through a registry, and stores data in memory.
 
-In this challenge, you'll build a toy Redis clone that's capable of handling
-basic commands like `PING`, `SET` and `GET`. Along the way we'll learn about
-event loops, the Redis protocol and more.
+## Current Features
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+- TCP server listening on port `6379`
+- Fixed-size thread pool for handling multiple clients
+- Finite state machine (FSM) parser for RESP arrays and bulk strings
+- Basic command registry and command handler interface
+- In-memory key-value storage
+- Key expiry using `SET key value PX milliseconds`
+- Basic transaction flow with `MULTI` and `EXEC`
+- Manual test client for sending Redis-style commands
 
-# Passing the first stage
+Supported commands include:
 
-The entry point for your Redis implementation is in `src/main/java/Main.java`.
-Study and uncomment the relevant code, then run the command below to execute the
-tests on our servers:
-
-```sh
-codecrafters submit
+```text
+PING
+ECHO
+SET
+GET
+INCR
+MULTI
+EXEC
 ```
 
-That's all!
+## Project Structure
 
-# Stage 2 & beyond
+```text
+src/main/java/
+  Main.java                  Server entry point
+  ClientHandler.java         Handles one connected client
+  CommandHandler.java        Command handler interface
+  CommandRegistry.java       Maps command names to handlers
+  RedisCommands.java         Redis command implementations
+  CacheManager.java          Shared in-memory cache state
+  TestClient.java            Manual client for local testing
 
-Note: This section is for stages 2 and beyond.
+  parser/
+    ConnectionHandler.java   Keeps parser state for one connection
+    RespParser.java          Parses RESP bytes
+    ParserContext.java       Parser state holder
+```
 
-1. Ensure you have `mvn` installed locally
-1. Run `./your_program.sh` to run your Redis server, which is implemented in
-   `src/main/java/Main.java`.
-1. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
-   output will be streamed to your terminal.
+## How To Run
+
+Compile:
+
+```sh
+javac -d out src/main/java/*.java src/main/java/parser/*.java
+```
+
+Start the server:
+
+```sh
+java -cp out Main
+```
+
+Run the manual test client from another terminal:
+
+```sh
+java -cp out TestClient
+```
+
+## Example Commands
+
+```text
+PING
+```
+
+Returns:
+
+```text
++PONG
+```
+
+```text
+SET name Anirudh
+GET name
+```
+
+Returns the stored value as a RESP bulk string.
+
+```text
+SET count 1
+INCR count
+```
+
+Returns:
+
+```text
+:2
+```
+
+## Important Notes
+
+This is a partial Redis implementation. Current limitations:
+
+- No persistence to disk
+- RESP parser supports only the parts needed by current commands
+- `INCR` is not fully atomic under heavy concurrency yet
+- Transaction isolation is basic
+- Error handling and command validation are still minimal

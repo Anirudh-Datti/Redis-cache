@@ -44,14 +44,9 @@ public class RespParser {
                     context.commands.add(new ArrayList<>(context.currentCommand));
                     context.currentCommand.clear();
                     context.currentState = ParserContext.State.WAIT_TYPE;
-                    System.out.println("Done!");
                 }
                 break;
-            default: 
-                break;
-        }
-        context.get();
-        
+        }        
 
     }
 }

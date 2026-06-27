@@ -11,13 +11,11 @@ public class ConnectionHandler {
             byte b = buffer[i];
             parser.parse(b, context);
         }
-        context.get();
         ArrayList<ArrayList<String>> commands = new ArrayList<>();
         for (ArrayList<String> command: context.commands) {
             commands.add(new ArrayList<>(command));
         }
-        System.out.println("Parsed: " + commands);
-        context.reset();
+        context.commands.clear();
         return commands;
     }
 }
