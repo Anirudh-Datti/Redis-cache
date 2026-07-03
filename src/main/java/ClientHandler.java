@@ -30,40 +30,45 @@ public class ClientHandler implements Runnable{
                 for (ArrayList<String> parsedInput: commands) {
                     String command = parsedInput.get(0);
 
-                if (command.equalsIgnoreCase("EXEC")) {
-                    if (clientMulti == false)
-                        clientSocket.getOutputStream().write("-ERR EXEC without MULTI\r\n".getBytes());
-                    else {
-                        clientMulti = false;
-                        clientSocket.getOutputStream().write((  "*" + multiState.size() + "\r\n").getBytes());
-                        synchronized(CacheManager.cache) {
-                            while (! multiState.isEmpty()) {
-                                ArrayList<String> multiParsedInput = multiState.poll();
-                                String multiCommand = multiParsedInput.get(0);
-                                CommandHandler handler = CommandRegistry.commandMap
-                                                        .getOrDefault(multiCommand.toUpperCase(), RedisCommands::handleUnknownCommand);
-                                
-                                handler.execute(clientSocket, multiParsedInput); 
+                    if (command.equalsIgnoreCase("DISCARD")) {
+                        if (clientMulti == false) {
+                            clientSocket.getOutputStream().write("-ERR DISCARD without MULTI\r\n".getBytes());
+                        } else {
+                            clientMulti = false;
+                            multiState.clear();
+                            clientSocket.getOutputStream().write("+OK\r\n".getBytes());
+                        }
+                    }
+                    else if (command.equalsIgnoreCase("EXEC")) {
+                        if (clientMulti == false)
+                            clientSocket.getOutputStream().write("-ERR EXEC without MULTI\r\n".getBytes());
+                        else {
+                            clientMulti = false;
+                            clientSocket.getOutputStream().write((  "*" + multiState.size() + "\r\n").getBytes());
+                            synchronized(CacheManager.cache) {
+                                while (! multiState.isEmpty()) {
+                                    ArrayList<String> multiParsedInput = multiState.poll();
+                                    String multiCommand = multiParsedInput.get(0);
+                                    CommandHandler handler = CommandRegistry.commandMap
+                                                            .getOrDefault(multiCommand.toUpperCase(), RedisCommands::handleUnknownCommand);
+                                    
+                                    handler.execute(clientSocket, multiParsedInput); 
+                                }
                             }
                         }
-
                     }
-                    continue;
-                }
-                else if (command.equalsIgnoreCase("MULTI")) {
-                    clientMulti = true;
-                    clientSocket.getOutputStream().write("+OK\r\n".getBytes());
-                    continue;
-                } else if (clientMulti == true) {
-                    multiState.offer(parsedInput);
-                    clientSocket.getOutputStream().write("+QUEUED\r\n".getBytes());
-                    continue;
-                }
+                    else if (command.equalsIgnoreCase("MULTI")) {
+                        clientMulti = true;
+                        clientSocket.getOutputStream().write("+OK\r\n".getBytes());   
+                    } else if (clientMulti == true) {
+                        multiState.offer(parsedInput);
+                        clientSocket.getOutputStream().write("+QUEUED\r\n".getBytes());       
+                    } else {   
+                        CommandHandler handler = CommandRegistry.commandMap
+                                    .getOrDefault(command.toUpperCase(), RedisCommands::handleUnknownCommand);
                         
-                CommandHandler handler = CommandRegistry.commandMap
-                            .getOrDefault(command.toUpperCase(), RedisCommands::handleUnknownCommand);
-                
-                handler.execute(clientSocket, parsedInput);
+                        handler.execute(clientSocket, parsedInput);
+                    }
                 }
             }
 
@@ -78,67 +83,4 @@ public class ClientHandler implements Runnable{
         }
     }
     
-    public void listen(Socket clientSocket) {
-        try {
-            InputStream inputStream = clientSocket.getInputStream();
-            byte[] buffer = new byte[1024];
-            int bytesRead;
-            boolean clientMulti = false;
-            Queue<ArrayList<String>> multiState = new ArrayDeque<>();
-            ConnectionHandler connectionHandler = new ConnectionHandler();
-
-            while ((bytesRead = inputStream.read(buffer)) != -1) {
-                // ArrayList<String> parsedInput = RespParser.parse(buffer, bytesRead);
-                
-                ArrayList<ArrayList<String>> commands = connectionHandler.onDataRecived(buffer, bytesRead);
-                for (ArrayList<String> parsedInput: commands) {
-                    String command = parsedInput.get(0);
-
-                if (command.equalsIgnoreCase("EXEC")) {
-                    if (clientMulti == false)
-                        clientSocket.getOutputStream().write("-ERR EXEC without MULTI\r\n".getBytes());
-                    else {
-                        clientMulti = false;
-                        clientSocket.getOutputStream().write((  "*" + multiState.size() + "\r\n").getBytes());
-                        synchronized(CacheManager.cache) {
-                            while (! multiState.isEmpty()) {
-                                ArrayList<String> multiParsedInput = multiState.poll();
-                                String multiCommand = multiParsedInput.get(0);
-                                CommandHandler handler = CommandRegistry.commandMap
-                                                        .getOrDefault(multiCommand.toUpperCase(), RedisCommands::handleUnknownCommand);
-                                
-                                handler.execute(clientSocket, multiParsedInput); 
-                            }
-                        }
-
-                    }
-                    continue;
-                }
-                else if (command.equalsIgnoreCase("MULTI")) {
-                    clientMulti = true;
-                    clientSocket.getOutputStream().write("+OK\r\n".getBytes());
-                    continue;
-                } else if (clientMulti == true) {
-                    multiState.offer(parsedInput);
-                    clientSocket.getOutputStream().write("+QUEUED\r\n".getBytes());
-                    continue;
-                }
-                        
-                CommandHandler handler = CommandRegistry.commandMap
-                            .getOrDefault(command.toUpperCase(), RedisCommands::handleUnknownCommand);
-                
-                handler.execute(clientSocket, parsedInput);
-                }
-            }
-
-        } catch (IOException e) {
-            System.out.println("IOException: " + e.getMessage());
-        } finally {
-            try {
-                if (clientSocket != null) clientSocket.close();
-            } catch (IOException e) {
-                System.out.println("IOException: " + e.getMessage());
-            }
-        }
-    }
 }
