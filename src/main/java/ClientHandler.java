@@ -5,12 +5,15 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Queue;
 
+import cache.Cache;
 import parser.ConnectionHandler;
 
 public class ClientHandler implements Runnable{
     private final Socket clientSocket;
-    ClientHandler (Socket clientSocket) {
+    private Cache sharedCache;
+    ClientHandler (Socket clientSocket, Cache sharedCache) {
         this.clientSocket = clientSocket;
+        this.sharedCache = sharedCache;
     }
 
     @Override
@@ -45,14 +48,14 @@ public class ClientHandler implements Runnable{
                         else {
                             clientMulti = false;
                             clientSocket.getOutputStream().write((  "*" + multiState.size() + "\r\n").getBytes());
-                            synchronized(CacheManager.cache) {
+                            synchronized(sharedCache) {
                                 while (! multiState.isEmpty()) {
                                     ArrayList<String> multiParsedInput = multiState.poll();
                                     String multiCommand = multiParsedInput.get(0);
                                     CommandHandler handler = CommandRegistry.commandMap
                                                             .getOrDefault(multiCommand.toUpperCase(), RedisCommands::handleUnknownCommand);
                                     
-                                    handler.execute(clientSocket, multiParsedInput); 
+                                    handler.execute(clientSocket, multiParsedInput, sharedCache); 
                                 }
                             }
                         }
@@ -67,7 +70,7 @@ public class ClientHandler implements Runnable{
                         CommandHandler handler = CommandRegistry.commandMap
                                     .getOrDefault(command.toUpperCase(), RedisCommands::handleUnknownCommand);
                         
-                        handler.execute(clientSocket, parsedInput);
+                        handler.execute(clientSocket, parsedInput, sharedCache);
                     }
                 }
             }

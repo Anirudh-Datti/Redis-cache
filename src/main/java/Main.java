@@ -4,6 +4,9 @@ import java.net.Socket;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import cache.Cache;
+import cache.LruCache;
+
 
 public class Main {
     public static void main(String[] args) {
@@ -15,9 +18,11 @@ public class Main {
             serverSocket.setReuseAddress(true);
 
             ExecutorService executor = Executors.newFixedThreadPool(8);
+            Cache sharedCache = new LruCache(100);
+
             while (true) {
                 Socket clientSocket = serverSocket.accept();
-                ClientHandler clientHandler = new ClientHandler(clientSocket);
+                ClientHandler clientHandler = new ClientHandler(clientSocket, sharedCache);
                 executor.submit(clientHandler);
             }
         } catch (IOException e) {
