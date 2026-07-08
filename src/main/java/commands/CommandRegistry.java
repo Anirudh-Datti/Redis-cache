@@ -1,3 +1,4 @@
+package commands;
 import java.util.Map;
 
 public class CommandRegistry {

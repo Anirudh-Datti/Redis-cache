@@ -10,7 +10,7 @@ import cache.LruCache;
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("==============redis cache=============");
+        System.out.println("=============redis cache=============");
         ServerSocket serverSocket = null;
         int port = 6379;
         try {

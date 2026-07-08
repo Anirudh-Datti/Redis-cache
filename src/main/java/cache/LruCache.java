@@ -19,9 +19,10 @@ public class LruCache implements Cache {
         }
     }
 
-    private Map<String, Node> cache = new HashMap<>();
-    private Map<String, Long> expiry = new HashMap<>();
     private int capacity;
+    private Expiry expiry;
+    private Map<String, Node> cache = new HashMap<>();
+    // private Map<String, Long> expiry = new HashMap<>();
 
     Node head = new Node("-1", "-1");
     Node tail = new Node("-1", "-1");
@@ -30,6 +31,7 @@ public class LruCache implements Cache {
         this.head.next = tail;
         this.tail.prev = head;
         this.capacity = capacity;
+        this.expiry = new Expiry();
     }
     
     public void removeLru() {
@@ -42,7 +44,7 @@ public class LruCache implements Cache {
         lru.next = null;
         String key = lru.key;
         cache.remove(key, lru);
-        expiry.remove(key);
+        expiry.delete(key);
     }
     private void detachNode(Node nd) {
         Node prevNd = nd.prev;
@@ -63,16 +65,14 @@ public class LruCache implements Cache {
     @Override
     public synchronized void set(String key, String value, long ttlMs) {
         set(key, value);
-        expiry.put(key, System.currentTimeMillis() + ttlMs);
+        expiry.setExpiry(key, ttlMs);
     }
     @Override
     public synchronized void set(String key, String value) {
         if (cache.containsKey(key)) {
             Node nd = cache.get(key);
             nd.value = value;
-            if (expiry.containsKey(key)) {
-                expiry.remove(key);
-            }
+            expiry.delete(key);
             moveFront(nd);
             return;
         }
@@ -89,12 +89,9 @@ public class LruCache implements Cache {
     @Override
     public synchronized String get(String key) {
         if (cache.containsKey(key)) {
-            if (expiry.containsKey(key)) {
-                long exp = expiry.get(key);
-                if (exp < System.currentTimeMillis()) {
-                    delete(key);
-                    return null;
-                }
+            if (expiry.isExpired(key)) {
+                expiry.delete(key);
+                return null;
             }
             Node nd = cache.get(key);
             String val = nd.value;
@@ -117,8 +114,7 @@ public class LruCache implements Cache {
         Node nd = cache.get(key);
         if (nd != null) 
             detachNode(nd);
-        
         cache.remove(key);
-        expiry.remove(key);
+        expiry.delete(key);
     }
 }

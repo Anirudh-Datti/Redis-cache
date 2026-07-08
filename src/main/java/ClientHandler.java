@@ -6,6 +6,9 @@ import java.util.ArrayList;
 import java.util.Queue;
 
 import cache.Cache;
+import commands.CommandHandler;
+import commands.CommandRegistry;
+import commands.RedisCommands;
 import parser.ConnectionHandler;
 
 public class ClientHandler implements Runnable{
@@ -30,6 +33,7 @@ public class ClientHandler implements Runnable{
                 // ArrayList<String> parsedInput = RespParser.parse(buffer, bytesRead);
                 
                 ArrayList<ArrayList<String>> commands = connectionHandler.onDataRecived(buffer, bytesRead);
+                System.out.println(commands);
                 for (ArrayList<String> parsedInput: commands) {
                     String command = parsedInput.get(0);
 

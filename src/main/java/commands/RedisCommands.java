@@ -1,3 +1,4 @@
+package commands;
 import java.io.IOException;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ public class RedisCommands {
 
     public static void handleGet(Socket clientSocket, ArrayList<String> parsedInput, Cache sharedCache) throws IOException {
         String key = parsedInput.get(1);
-         String value = sharedCache.get(key);
+        String value = sharedCache.get(key);
         if (value != null) {
             String bulkString = "$" + value.length() + "\r\n" + value + "\r\n";
             clientSocket.getOutputStream().write(bulkString.getBytes());
@@ -69,7 +70,7 @@ public class RedisCommands {
             }
         }
     }
-    public static void handleUnknownCommand(Socket clientSocket, ArrayList<String> parsedInput, Cache sharCache) throws IOException {
+    public static void handleUnknownCommand(Socket clientSocket, ArrayList<String> parsedInput, Cache sharedCache) throws IOException {
         String response = "-ERR unknown command '" + parsedInput.get(0) + "'\r\n";
         clientSocket.getOutputStream().write(response.getBytes());
 

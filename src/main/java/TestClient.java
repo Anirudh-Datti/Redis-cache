@@ -6,18 +6,22 @@ import java.net.Socket;
 
 class TestClient {
     public void connect(Socket socket) throws IOException{
-        int t = 2;
+        int t = 1; // per client
         InputStream inputStream = socket.getInputStream();
         byte [] buffer = new byte[1024];
         while ( t-- > 0) {
-            System.out.println("thread running !");
-            socket.getOutputStream().write("*1\r\n$5\r\nMULTI\r\n".getBytes());
-            socket.getOutputStream().write("*2\r\n$4\r\nECHO\r\n$5\r\nhello\r\n".getBytes());
-            socket.getOutputStream().write("*3\r\n$3\r\nSET\r\n$4\r\nname\r\n$7\r\nAnirudh\r\n".getBytes());
-            socket.getOutputStream().write("*2\r\n$4\r\nINCR\r\n$4\r\nname\r\n".getBytes());
-            socket.getOutputStream().write("*2\r\n$4\r\nINCR\r\n$1\r\n5\r\n".getBytes());
-            socket.getOutputStream().write("*2\r\n$3\r\nGET\r\n$1\r\n5\r\n".getBytes());
-            socket.getOutputStream().write("*1\r\n$4\r\nEXEC\r\n".getBytes());
+            // System.out.println("thread running !");
+            // socket.getOutputStream().write("*1\r\n$5\r\nMULTI\r\n".getBytes());
+            // socket.getOutputStream().write("*2\r\n$4\r\nECHO\r\n$5\r\nhello\r\n".getBytes());
+            // socket.getOutputStream().write("*3\r\n$3\r\nSET\r\n$4\r\nname\r\n$7\r\nAnirudh\r\n".getBytes());
+            socket.getOutputStream().write("*5\r\n$3\r\nSET\r\n$4\r\nname\r\n$7\r\nAnirudh\r\n$2\r\nPX\r\n$1\r\n1\r\n".getBytes());
+
+            // socket.getOutputStream().write("*2\r\n$4\r\nINCR\r\n$4\r\nname\r\n".getBytes());
+            // socket.getOutputStream().write("*2\r\n$4\r\nINCR\r\n$1\r\n5\r\n".getBytes());
+            // socket.getOutputStream().write("*2\r\n$3\r\nGET\r\n$1\r\n5\r\n".getBytes());
+            socket.getOutputStream().write("*2\r\n$3\r\nGET\r\n$4\r\nname\r\n".getBytes());
+            // socket.getOutputStream().write("*1\r\n$4\r\nEXEC\r\n".getBytes());
+            System.out.println();
 
 
             
@@ -41,7 +45,7 @@ class TestClient {
   
         TestClient testClient = new TestClient();
         try{
-            int t = 3;
+            int t = 1; // clients
             while (t-->0) {
                 Runnable task  = () -> {
                     Socket socket = null;
